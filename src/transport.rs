@@ -20,4 +20,8 @@ impl UdpTransport {
     pub async fn send(&self, data: &[u8], target: SocketAddr) -> io::Result<usize> {
         self.socket.send_to(data, target).await
     }
+
+    pub fn local_addr(&self) -> std::io::Result<SocketAddr> {
+        self.socket.local_addr()
+    }
 }
