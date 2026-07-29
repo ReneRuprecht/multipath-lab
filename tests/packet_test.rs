@@ -7,6 +7,7 @@ mod tests {
     #[test]
     fn packet_roundtrip() {
         let original = Packet {
+            stream_id: 0,
             sequence: 42,
             payload: b"hello".to_vec(),
         };
@@ -22,6 +23,7 @@ mod tests {
     #[test]
     fn empty_payload_roundtrip() {
         let original = Packet {
+            stream_id: 0,
             sequence: 1,
             payload: vec![],
         };
@@ -36,6 +38,7 @@ mod tests {
     #[test]
     fn large_payload_roundtrip() {
         let original = Packet {
+            stream_id: 0,
             sequence: 123,
             payload: vec![42; 10000],
         };

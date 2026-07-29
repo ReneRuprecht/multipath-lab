@@ -9,6 +9,7 @@ async fn packet_flow_send_receive() {
     let sender = UdpTransport::bind("127.0.0.1:0").await.unwrap();
 
     let original = Packet {
+        stream_id: 0,
         sequence: 42,
         payload: b"hello".to_vec(),
     };
@@ -36,14 +37,17 @@ async fn multiple_packets_flow() {
 
     let packets = vec![
         Packet {
+            stream_id: 0,
             sequence: 0,
             payload: b"hello".to_vec(),
         },
         Packet {
+            stream_id: 0,
             sequence: 1,
             payload: b"world".to_vec(),
         },
         Packet {
+            stream_id: 0,
             sequence: 2,
             payload: b"test".to_vec(),
         },

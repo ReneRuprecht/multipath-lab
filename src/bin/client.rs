@@ -14,6 +14,7 @@ async fn main() -> std::io::Result<()> {
 
     loop {
         let packet = Packet {
+            stream_id: 0,
             sequence,
             payload: b"hello".to_vec(),
         };
