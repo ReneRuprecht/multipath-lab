@@ -1,6 +1,8 @@
-use std::net::SocketAddr;
+use std::{net::SocketAddr, time::Duration};
 
-use multipath_lab::client::Client;
+use tokio::time::sleep;
+
+use multipath_lab::{client::Client, packet::Packet};
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
@@ -8,5 +10,20 @@ async fn main() -> std::io::Result<()> {
 
     let client = Client::connect("0.0.0.0:0", target).await?;
 
-    client.run().await
+    let mut sequence = 0;
+
+    loop {
+        let packet = Packet {
+            sequence,
+            payload: b"hello".to_vec(),
+        };
+
+        client.send(&packet).await?;
+
+        println!("{:?}", packet);
+
+        sequence += 1;
+
+        sleep(Duration::from_secs(1)).await;
+    }
 }

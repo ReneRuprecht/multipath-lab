@@ -1,6 +1,4 @@
-use std::{net::SocketAddr, time::Duration};
-
-use tokio::time::sleep;
+use std::net::SocketAddr;
 
 use crate::{packet::Packet, transport::UdpTransport};
 
@@ -22,24 +20,5 @@ impl Client {
         self.transport.send(&data, self.target).await?;
 
         Ok(())
-    }
-
-    pub async fn run(&self) -> std::io::Result<()> {
-        let mut sequence = 0;
-
-        loop {
-            let packet = Packet {
-                sequence,
-                payload: b"hello".to_vec(),
-            };
-
-            self.send(&packet).await?;
-
-            println!("sent packet {}", sequence);
-
-            sequence += 1;
-
-            sleep(Duration::from_secs(1)).await;
-        }
     }
 }

@@ -6,5 +6,9 @@ async fn main() -> std::io::Result<()> {
 
     println!("server listening on 9000");
 
-    server.run().await
+    loop {
+        let packet = server.recv_packet().await?;
+
+        println!("{:?}", packet);
+    }
 }

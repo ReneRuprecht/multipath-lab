@@ -19,12 +19,4 @@ impl Server {
         Packet::decode(&buffer[..size])
             .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid packet"))
     }
-
-    pub async fn run(&self) -> std::io::Result<()> {
-        loop {
-            let packet = self.recv_packet().await?;
-
-            println!("{:?}", packet);
-        }
-    }
 }
