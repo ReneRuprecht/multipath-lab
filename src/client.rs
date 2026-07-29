@@ -16,6 +16,14 @@ impl Client {
         Ok(Self { transport, target })
     }
 
+    pub async fn send(&self, packet: &Packet) -> std::io::Result<()> {
+        let data = packet.encode();
+
+        self.transport.send(&data, self.target).await?;
+
+        Ok(())
+    }
+
     pub async fn run(&self) -> std::io::Result<()> {
         let mut sequence = 0;
 
@@ -25,9 +33,7 @@ impl Client {
                 payload: b"hello".to_vec(),
             };
 
-            let data = packet.encode();
-
-            self.transport.send(&data, self.target).await?;
+            self.send(&packet).await?;
 
             println!("sent packet {}", sequence);
 

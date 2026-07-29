@@ -11,17 +11,20 @@ impl Server {
         Ok(Self { transport })
     }
 
-    pub async fn run(&self) -> std::io::Result<()> {
+    pub async fn recv_packet(&self) -> std::io::Result<Packet> {
         let mut buffer = [0u8; 1024];
 
+        let (size, _) = self.transport.receive(&mut buffer).await?;
+
+        Packet::decode(&buffer[..size])
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid packet"))
+    }
+
+    pub async fn run(&self) -> std::io::Result<()> {
         loop {
-            let (size, addr) = self.transport.receive(&mut buffer).await?;
+            let packet = self.recv_packet().await?;
 
-            println!("received {} bytes from {}", size, addr);
-
-            if let Some(packet) = Packet::decode(&buffer[..size]) {
-                println!("{:?}", packet);
-            }
+            println!("{:?}", packet);
         }
     }
 }
