@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Packet {
     pub sequence: u64,
     pub payload: Vec<u8>,
