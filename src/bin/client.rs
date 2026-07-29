@@ -1,13 +1,13 @@
-use multipath_lab::packet::Packet;
+use multipath_lab::{packet::Packet, transport::UdpTransport};
 
-use tokio::{
-    net::UdpSocket,
-    time::{Duration, sleep},
-};
+use std::net::SocketAddr;
+use tokio::time::{Duration, sleep};
 
 #[tokio::main]
-async fn main() {
-    let socket = UdpSocket::bind("0.0.0.0:0").await.unwrap();
+async fn main() -> std::io::Result<()> {
+    let transport = UdpTransport::bind("0.0.0.0:0").await?;
+
+    let target: SocketAddr = "127.0.0.1:9000".parse().unwrap();
 
     let mut sequence = 0;
 
@@ -17,11 +17,9 @@ async fn main() {
             payload: b"hello".to_vec(),
         };
 
-        println!("{:?}", packet);
-
         let data = packet.encode();
 
-        socket.send_to(&data, "127.0.0.1:9000").await.unwrap();
+        transport.send(&data, target).await?;
 
         println!("sent packet {}", sequence);
 

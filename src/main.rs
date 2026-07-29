@@ -1,28 +1,20 @@
-use multipath_lab::packet::Packet;
-use tokio::net::UdpSocket;
+use multipath_lab::{packet::Packet, transport::UdpTransport};
 
 #[tokio::main]
-async fn main() {
-    let socket = UdpSocket::bind("0.0.0.0:9000").await.unwrap();
+async fn main() -> std::io::Result<()> {
+    let transport = UdpTransport::bind("0.0.0.0:9000").await?;
 
     println!("server listening on 9000");
 
     let mut buffer = [0u8; 1024];
 
     loop {
-        let (size, addr) = socket.recv_from(&mut buffer).await.unwrap();
+        let (size, addr) = transport.receive(&mut buffer).await?;
 
-        match Packet::decode(&buffer[..size]) {
-            Some(packet) => {
-                println!(
-                    "from {} sequence={} payload={:?}",
-                    addr, packet.sequence, packet.payload
-                );
-            }
+        println!("received {} bytes from {}", size, addr);
 
-            None => {
-                println!("invalid packet from {}", addr);
-            }
+        if let Some(packet) = Packet::decode(&buffer[..size]) {
+            println!("{:?}", packet);
         }
     }
 }
